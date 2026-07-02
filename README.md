@@ -39,4 +39,70 @@ Configure `VITE_API_URL` caso seja necessário apontar para outra porta.
 /scripts/seed.sql   -> Criação e seed do banco
 /scripts/exemplo.csv-> CSV de exemplo
 ```
+## Tarefas Implementadas
+
+**Tarefa 1 – Tela de Clientes**
+
+*Implementações*
+- Edição de clientes (nome, telefone, endereço, mensalidade e status)
+- Validação de unicidade (Nome + Telefone)
+- Tratamento de erros no frontend
+
+*Problemas encontrados*
+- Não havia validação ao atualizar cliente
+- Falta de feedback claro para o usuário
+
+*Soluções*
+- Validação no backend antes de atualizar:
+```csharp
+var existe = await _db.Clientes.AnyAsync(c => c.Nome == dto.Nome && c.Telefone == dto.Telefone && c.Id != id);
+```
+- Tratamento de erro no frontend com `alert`
+- Correção da chamada de API (`apiPut` importado)
+
+**Tarefa 2 – Tela de Veículos**
+
+*Implementações*
+- Edição de modelo, ano e cliente associado
+- Reutilização do formulário para criação e edição
+- Atualização automática da lista (React Query)
+
+*Problemas encontrados*
+- Lista não atualizava após edição
+- Não era possível trocar o cliente corretamente
+- Exibição mostrava apenas `clienteId`
+
+*Soluções*
+- Uso de `invalidateQueries` após mutações
+- Controle de estado de edição (`editingId`)
+- Ajuste no select para permitir troca de cliente
+- Mapeamento de `clienteId → nome` no frontend
+
+**Tarefa 3 – Importação CSV**
+
+*Implementações*
+- Processamento linha a linha
+- Tratamento de erros individual por registro
+
+*Melhorias realizadas*
+- Mensagens de erro mais detalhadas:
+  - Número da linha
+  - Motivo do erro
+  - Conteúdo da linha
+
+**Tarefa 4 – Faturamento Proporcional**
+
+*Implementação*
+- Cálculo proporcional baseado na data de inclusão do veículo:
+```csharp
+var inicio = v.DataInclusao > inicioMes ? v.DataInclusao : inicioMes;
+var dias = (fim - inicio).Days + 1;
+var valorProporcional = (valorMensalidade / diasNoMes) * dias;
+```
+
+*Problema encontrado*
+- O sistema original calcula faturamento com base no dono atual do veículo, ignorando mudanças ao longo do mês.
+
+*Decisão adotada*
+- Implementada solução baseada na `DataInclusao`, permitindo cobrança proporcional para veículos adicionados no meio do mês, mantendo compatibilidade com o modelo atual.
 
